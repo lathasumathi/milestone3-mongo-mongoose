@@ -6,6 +6,7 @@ let getTasks = async (req, res, next) => {
     let status = req.query.status;
     let search = req.query.search;
     let sort = req.query.sort;
+    
 
     let tasklist = [];
 
@@ -119,6 +120,44 @@ let deleteTask = async (req, res, next) => {
   });
 };
 
+//view task summary
+let viewTaskSummary = async (req, res, next) => {
+  try {
+    const result = await Task.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    let counts = {
+      pending: 0,
+      inProgress: 0,
+      completed: 0,
+      total: 0,
+    };
+
+    result.forEach((item) => {
+      if (item._id === "pending") counts.pending = item.count;
+      if (item._id === "in-progress") counts.inProgress = item.count;
+      if (item._id === "completed") counts.completed = item.count;
+    });
+
+    counts.total = counts.pending + counts.inProgress + counts.completed;
+
+    res.status(200).json({
+      success: true,
+      data: counts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
 // Export functions
 module.exports = {
   getTasks,
@@ -126,4 +165,5 @@ module.exports = {
   createTask,
   updateTask,
   deleteTask,
+  viewTaskSummary,
 };
