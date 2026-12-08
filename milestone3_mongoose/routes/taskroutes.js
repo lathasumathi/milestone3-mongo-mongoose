@@ -7,10 +7,14 @@ const {
   createTask,
   updateTask,
   deleteTask,
+  viewTaskSummary,
 } = require("../controllers/taskController");
 
 // Get all tasks
 router.get("/", getTasks);
+
+// Get task summary
+router.get("/summary", viewTaskSummary);
 
 // Get one task
 router.get("/:id", getTaskById);
@@ -23,5 +27,6 @@ router.patch("/:id", updateTask);
 
 // Delete a task
 router.delete("/:id", deleteTask);
+
 
 module.exports = router;
